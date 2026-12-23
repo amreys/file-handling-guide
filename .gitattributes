@@ -1,0 +1,7 @@
+# 技能包里的文件必须是 LF：校验脚本第⑮项会因 CRLF 判 FAIL（官方校验器的正则只认 LF）。
+# 本机 core.autocrlf=true 且此前没有 .gitattributes，检出时会转成 CRLF，
+# 导致「克隆下来就跑不过自检」。这里显式钉死 eol=lf。
+* text=auto eol=lf
+
+# 脚本含中文，PowerShell 5.1 读无 BOM 的 UTF-8 会按 ANSI 解码导致语法错误。
+*.ps1 working-tree-encoding=UTF-8
