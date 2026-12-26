@@ -1,15 +1,15 @@
 ---
-name: file-layout-guide-v3
+name: file-handling-guide
 version: 3.7.6
 updated: 2026-12-26
 description: |
-  文件落点管理规范。用户问东西放哪、装在哪、能不能删、怎么整理、在哪找、
+  文件处理规范。用户问东西放哪、装在哪、能不能删、怎么整理、在哪找、
   C 盘满了、桌面太乱时须激活本 skill，即使用户未提到"文件管理"。覆盖查（在哪/
   有没有/什么版本）、增（放哪/装哪）、改（迁移/改名）、删（清理/卸载）四类。
   近似误导场景不适用：代码仓库目录结构、Git 仓库清理、软件自身功能与报错、
   IDE 工程配置问题。
 description_en: |
-  File placement guide. Use whenever the user asks where a file or program
+  File Handling Guide. Use whenever the user asks where a file or program
   should go, where something is installed, whether it is safe to delete, how
   to tidy up a messy drive or desktop, or where a file ended up — even when
   they never say "file management". Covers four actions: query (where is it,
@@ -20,7 +20,7 @@ description_en: |
 license: Personal
 ---
 
-# 文件落点管理规范
+# 文件处理规范
 
 四类动作：**查**（在哪、有没有、什么版本）、**增**（放哪、装哪）、**改**（迁移、改名）、**删**（清理、卸载）。核心：给落点；命名、版本号、子目录划分均为配套约定。改不改看**恢复成本**：便携软件、自有素材、空目录可移；缓存、环境变量、软件设置要关软件、查引用后调整；注册表绑定、按名寻址的工具目录（SDK、NDK、npm 全局包）保持现状。
 
