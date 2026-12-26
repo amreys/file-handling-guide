@@ -1,5 +1,13 @@
 # 更新记录
 
+## 3.7.6 — 2026-12-26
+
+- 修「软件子目录归属只读第 2 条就停、漏了第 8 条 Portable」的误判（EUI-Edits 单 exe 被判进 `Apps\Work\`，应为 `Apps\Portable\<名字-版本>\`）：
+  - `references\windows\软件.md`：①「按顺序判」改为「**按顺序逐条读到第 10 条再定，不要看到一条对得上就停**」；② 新增一段「第 8 条 Portable 的同义说法」：解压即用 / 免安装 / 绿色版 / 单 exe / 单个 exe / 单文件 exe 都算，写过注册表或 AppData 的半便携也算第 8 条，并给判断示例。
+  - `references\actions\增.md` 执行规则 1：软件装哪 → 1→10 条逐条读完再定，同义说法指向第 8 条。
+  - `tests\黄金问答.md` + `tests\answers.json`：新增 G39（免安装单 exe 绿色版编辑器、设置写 AppData → `Apps\Portable\<名字-版本>\`，半便携也算第 8 条）；38 → 39 条（`SKILL.md` 同步）。
+  - 存档 `tests\版本存档\v3.7.5.json`；版本号 3.7.5 → 3.7.6（SKILL.md / plugin.json）。
+
 ## 3.7.5 — 2026-12-24
 
 - 修复硬冲突与改版残留（保留原有 15 份 `references\` 目录结构不变）：

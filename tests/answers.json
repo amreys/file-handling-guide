@@ -229,7 +229,13 @@
                        "question":  "「数据集」放哪？",
                        "expect":  "先给 2–3 个候选并声明类推，问用户是哪一种",
                        "source":  "判据（表外）"
-                   }
+                   },
+                    {
+                        "id":  "G39",
+                        "question":  "一个免安装的单 exe 绿色版编辑器（设置写 AppData）放哪？",
+                        "expect":  "`Apps\\Portable\\<名字-版本>\\`（半便携也算第 8 条，别判回 Work/Tools）",
+                        "source":  "软件（第 8 条）"
+                    }
                ],
     "abstain":  [
                     {
