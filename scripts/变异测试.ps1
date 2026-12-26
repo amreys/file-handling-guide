@@ -13,15 +13,16 @@ function Copy-Skill([string]$dest) {
     }
 }
 
-# 当前版本号：从 plugin.json 读出来，版本号变了这条变异用例不用改
-$pjText = [System.IO.File]::ReadAllText((Join-Path $root '.codebuddy-plugin\plugin.json'), [System.Text.Encoding]::UTF8)
-$curVer = ([regex]::Match($pjText, '"version"\s*:\s*"([^"]+)"')).Groups[1].Value
-if (-not $curVer) { Write-Output '读不到 plugin.json 的版本号'; exit 1 }
+# 当前版本号：从 SKILL.md frontmatter 读出来，版本号变了这条变异用例不用改
+$skText = [System.IO.File]::ReadAllText((Join-Path $root 'SKILL.md'), [System.Text.Encoding]::UTF8)
+$curVer = ([regex]::Match($skText, '(?m)^version:\s*(\S+)\s*$')).Groups[1].Value
+if (-not $curVer) { Write-Output '读不到 SKILL.md frontmatter 的版本号'; exit 1 }
 
 $cases = @(
     @{ Name = '路牌';     File = 'SKILL.md';                        Old = '`Restore\` |'; New = '`RestoreX\` |'; Expect = '路牌' },
-    # 版本号从当前 plugin.json 读，不写死——写死的话每次升版本这条变异就废了
-    @{ Name = '版本';     File = '.codebuddy-plugin\plugin.json'; Old = '"version": "' + $curVer + '"'; New = '"version": "0.0.0"'; Expect = '版本不一致' },
+    # 版本号从当前 SKILL.md frontmatter 读，不写死——写死的话每次升版本这条变异就废了。
+    # 变异后 frontmatter 版本与 CHANGELOG 不符，靠「CHANGELOG 没有当前版本条目」这条被抓到。
+    @{ Name = '版本';     File = 'SKILL.md';                     Old = "version: $curVer"; New = 'version: 0.0.0'; Expect = 'CHANGELOG 没有当前版本条目' },
     @{ Name = '规则强度'; File = 'SKILL.md';                      Old = '规则强度'; New = '强度'; Expect = '规则强度' },
 
     @{ Name = '黄金问答'; File = 'tests\黄金问答.md';             Old = '| G20 |'; New = '| G20x |'; Expect = '黄金问答' },

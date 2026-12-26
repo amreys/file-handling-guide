@@ -539,7 +539,9 @@ if (Test-Path $refDir) {
 if ($fat.Count -eq 0) { Pass } else { Fail "这些份超过 6000 字节，该再拆：$($fat -join '、')" }
 
 # ---------- ⑮ 规范合规 ----------
-# 官方校验器只认 LF，且 frontmatter 必须是首行 --- 开头。WorkBuddy 还要求 .codebuddy-plugin\plugin.json。
+# 官方校验器只认 LF，且 frontmatter 必须是首行 --- 开头。
+# 纯通用 SKILL.md 结构：元数据（name/version/description）全部由 SKILL.md frontmatter 承载，
+# 不再依赖 .codebuddy-plugin\plugin.json（那是 CodeBuddy 专有清单，非跨工具通用）。
 if (Test-Path $skillPath) {
     $skillRaw = ReadDoc $skillPath
     if ($skillRaw -match "`r`n") { Fail 'SKILL.md 含 CRLF，官方校验器的正则只认 LF，会解析失败' }
@@ -547,31 +549,14 @@ if (Test-Path $skillPath) {
 
     if ($skillRaw -match '(?m)^description:\s*>') { Fail 'description 用了 > 块标量，会被当成尖括号拒收' }
     else { Pass }
-}
 
-$pjPath = Join-Path $root '.codebuddy-plugin\plugin.json'
-if (-not (Test-Path $pjPath)) {
-    Fail '缺 .codebuddy-plugin\plugin.json，上传后只当普通文件夹，不进技能列表'
-}
-else {
-    Pass
-    try {
-        $pj = (ReadDoc $pjPath) | ConvertFrom-Json
-        Pass
-        $dirName2 = Split-Path $root -Leaf
-        if ($pj.name -ne $dirName2) { Fail "plugin.json 的 name「$($pj.name)」和目录名「$dirName2」不一致" }
+    # 版本号必须在 frontmatter 里是语义化版本
+    $fvMatch = [regex]::Match($skillRaw, '(?m)^version:\s*(\S+)\s*$')
+    if ($fvMatch.Success) {
+        if ($fvMatch.Groups[1].Value -notmatch '^\d+\.\d+\.\d+') { Fail "SKILL.md frontmatter 的 version「$($fvMatch.Groups[1].Value)」不是语义化版本" }
         else { Pass }
-        if ($pj.version -notmatch '^\d+\.\d+\.\d+') { Fail "plugin.json 的 version「$($pj.version)」不是语义化版本" }
-        else { Pass }
-        if ($pj.category -ne 'skill') { Fail "plugin.json 的 category 应是 skill" }
-        else { Pass }
-        if (@($pj.keywords).Count -lt 3) { Fail 'plugin.json 的 keywords 少于三个' }
-        else { Pass }
-        if (-not $pj.author.name) { Fail 'plugin.json 缺 author.name' }
-        else { Pass }
-        $scope['版本'] = $pj.version
     }
-    catch { Fail "plugin.json 不是合法 JSON：$($_.Exception.Message)" }
+    else { Fail 'SKILL.md frontmatter 缺 version' }
 }
 
 # ---------- ⑯ 脱敏 ----------
@@ -623,11 +608,10 @@ if (Test-Path $wtPath) {
 
 }
 
-$pjv = $null
-if (Test-Path $pjPath) { try { $pjv = ((ReadDoc $pjPath) | ConvertFrom-Json).version } catch {} }
 $fmv = $null
 if (Test-Path $skillPath) { $mver = [regex]::Match((ReadDoc $skillPath), '(?m)^version:\s*(\S+)\s*$'); if ($mver.Success) { $fmv = $mver.Groups[1].Value } }
-if ($pjv -and $fmv -and ($pjv -eq $fmv)) { Pass } else { Fail "语义: 版本不一致 frontmatter=$fmv plugin=$pjv" }
+$pjv = $fmv
+if ($pjv) { Pass } else { Fail '语义: SKILL.md frontmatter 缺 version' }
 $clPath = Join-Path $root 'CHANGELOG.md'
 if ((Test-Path $clPath) -and $pjv -and ((ReadDoc $clPath) -match [regex]::Escape("## $pjv"))) { Pass } else { Fail '语义: CHANGELOG 没有当前版本条目' }
 
