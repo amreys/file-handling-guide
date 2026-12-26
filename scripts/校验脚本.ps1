@@ -1,7 +1,7 @@
 ﻿# 文件落点管家 v3 校验脚本
 # 用法: powershell -ExecutionPolicy Bypass -File scripts\校验脚本.ps1
 # 目录约定: SKILL.md 在根，答题用的细则在 references\（actions\ + common\ + 平台目录），脚本在 scripts\。
-# 开发与测试材料在包外 ..\file-layout-guide-v3-dev\，不随 skill 分发。
+# 开发与测试材料在包外 ..\file-handling-guide-dev\，不随 skill 分发。
 # 检查十四类: ①结构 ②术语 ③弃用概念 ④P 级定义 ⑤表格 ⑥落点自检 ⑦路牌与落点对齐 ⑧引用 ⑨孤儿文件 ⑩问题库 ⑪实测题 ⑫索引与话术 ⑬范例与待办 ⑭体积预算
 
 $ErrorActionPreference = 'Stop'
@@ -29,11 +29,11 @@ function ReadDoc($path) { return [System.IO.File]::ReadAllText($path, [System.Te
 
 # ---------- ① 结构 ----------
 $skillPath = Join-Path $root 'SKILL.md'
-# dev 材料在包外：仓库里是 ..\file-layout-guide-v3-dev\dev（见文件头注释）。
+# dev 材料在包外：仓库里是 ..\file-handling-guide-dev\dev（见文件头注释）。
 # 原先指向 references\dev —— 那个路径从来不存在，第⑩⑪⑬项检查长期空转，
 # 322 道实测题、245 条问题库一次都没被自动检查过。
 # 装到 DSH_HOME 后没有这份语料，那三项检查自动跳过（下面的 Test-Path 兜住）。
-$devDir = Join-Path (Split-Path -Parent $root) 'file-layout-guide-v3-dev\dev'
+$devDir = Join-Path (Split-Path -Parent $root) 'file-handling-guide-dev\dev'
 if (-not (Test-Path $devDir)) { $devDir = Join-Path $refDir 'dev' }
 $required = @(
     @($skillPath, 'SKILL.md'),
