@@ -589,7 +589,7 @@ $leakPatterns = @(
 $leaks = 0
 $scan = @()
 # 扫全包：$docs 只含 18 份必需文件，漏掉 references\windows\软件路径\01.md、tests\ 下的题库。
-# 那三份里写着真实家目录用户名，正是脚本注释里说的"技能包会被别人解开看"要防的泄露。
+# 那几份里写着真实家目录用户名，正是脚本注释里说的"技能包会被别人解开看"要防的泄露。
 $scan += @(Get-ChildItem $root -Recurse -File -Force | Where-Object { $_.Extension -in '.md', '.ps1' -and $_.FullName -notmatch '\\\.git\\' })
 foreach ($doc in $scan) {
     $ln2 = 0

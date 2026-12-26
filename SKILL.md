@@ -116,5 +116,6 @@ license: Personal
 ## 配套文件
 
 - `references\actions\`：查、增、改、删四份动作规范，按路由表读取。
-- `scripts\`：`建骨架.ps1`（Windows 按判据建目录骨架，先打印清单，`-Apply` 才执行，`-Signpost` 连路牌）、`校验脚本.ps1`（修改本 skill 后自检）、`变异测试.ps1`（15 项变异测试）、`评分.ps1`（按 tests\answers.json 给答案打分）、`兼容检查.ps1`（比对版本存档，防旧答案失效）；按黑盒调用，直接带参数执行，不读脚本内容。
+- `scripts\`：`建骨架.ps1`（Windows 按判据建目录骨架，先打印清单，`-Apply` 才执行，`-Signpost` 连路牌）、`校验脚本.ps1`（修改本 skill 后自检）、`变异测试.ps1`（14 项变异测试）、`评分.ps1`（按 tests\answers.json 给答案打分）、`兼容检查.ps1`（比对版本存档，防旧答案失效）；按黑盒调用，直接带参数执行，不读脚本内容。
 - `config\盘位映射.md`（用户填的区→盘，可留空）、`CHANGELOG.md`（版本更新记录）、`裁决日志.md`（为什么这么改，改版前先看）、`tests\黄金问答.md`（39 条正向 + 8 条弃权回归）、`tests\answers.json`（期望值单一真源）、`tests\版本存档\`（每版快照，供兼容检查比对）、`tests\验收测试.md`（旧 vs 新 A/B 验收）。
+- [`README.md`](README.md)：面向人阅读的项目介绍与安装说明；AI 使用时以本文件为准。
