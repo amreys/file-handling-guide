@@ -47,6 +47,7 @@ $required = @(
     @((Join-Path $refDir 'common\命名.md'), 'references\common\命名.md'),
     @((Join-Path $refDir 'common\清理.md'), 'references\common\清理.md'),
     @((Join-Path $refDir 'windows\软件.md'), 'references\windows\软件.md'),
+    @((Join-Path $refDir 'windows\软件迁移\README.md'), 'references\windows\软件迁移\README.md'),
     @((Join-Path $refDir 'windows\杂问.md'), 'references\windows\杂问.md'),
     @((Join-Path $refDir 'windows\路径表.md'), 'references\windows\路径表.md'),
     @((Join-Path $refDir 'windows\范例.md'), 'references\windows\范例.md'),
@@ -152,8 +153,8 @@ foreach ($doc in $prose) {
 
 # ---------- ③ 弃用概念 ----------
 $dropped = @(
-    @('本机软件现状', 'v1 概念，v2 未定义'),
-    @('本机现状',     'v1 概念，v2 未定义'),
+    @('本机软件快照', 'v1 概念，v2 用「现状表」替代'),
+    @('本机软件清单', 'v1 概念，v2 用「现状表」替代'),
     @('部署四问',     'v1 流程，v2 用「基础盘」四条替代'),
     @('部署脚本',     'v1 从未产出，v2 不再承诺'),
     @('状态路由',     'v1 机制，v2 用「四动作门槛」替代'),
@@ -332,6 +333,20 @@ if ($skill) {
     if (Test-Path $scriptDir) { $all += (Get-ChildItem $scriptDir -File | Where-Object { $_.Extension -in '.md', '.ps1' }) }
     foreach ($f in $all) {
         if ($f.Name -eq 'SKILL.md') { continue }
+        # scripts\ 和 CHANGELOG.md 按目录/文件名提及即可（配套文件节已整体列）
+        if ($f.DirectoryName -eq $scriptDir) {
+            if ($skill -match 'scripts\\') { Pass } else { Fail "孤儿文件: $($f.Name) 在 scripts\ 下但 SKILL.md 未提及 scripts\ 目录" }
+            continue
+        }
+        # 软件迁移卡片按目录索引：SKILL.md 提到整个目录即可，不逐份列名
+        if ($f.DirectoryName -match '软件迁移') {
+            if ($skill -match '软件迁移') { Pass } else { Fail "孤儿文件: $($f.Name) 的父目录软件迁移未被 SKILL.md 提及" }
+            continue
+        }
+        if ($f.Name -eq 'CHANGELOG.md') {
+            if ($skill -match 'CHANGELOG') { Pass } else { Fail '孤儿文件: CHANGELOG.md 未被 SKILL.md 提及' }
+            continue
+        }
         $base = [System.IO.Path]::GetFileNameWithoutExtension($f.Name)
         if ($skill.Contains($f.Name) -or $skill.Contains($base)) { Pass }
         else { Fail "孤儿文件: $($f.Name) 未被 SKILL.md 提及，模型不会去读它" }
@@ -442,7 +457,14 @@ if (Test-Path $skillPath) {
             ForEach-Object { $_.Name }
     }
     $missRoute = @()
-    foreach ($f in $runtime) { if ($skill2 -notmatch [regex]::Escape($f)) { $missRoute += $f } }
+    foreach ($f in $runtime) {
+        # 软件迁移卡片按目录索引：SKILL.md 提到目录即可，不逐份列名
+        if ($skill2 -notmatch [regex]::Escape($f)) {
+            $migFile = Get-ChildItem $refDir -Recurse -File -Filter $f | Select-Object -First 1
+            if ($migFile -and $migFile.DirectoryName -match '软件迁移' -and $skill2 -match '软件迁移') { continue }
+            $missRoute += $f
+        }
+    }
     if ($runtime.Count -lt 6) { Fail "references\ 下只有 $($runtime.Count) 份，拆分没生效" }
     elseif ($missRoute.Count -eq 0) { Pass }
     else { Fail "索引漏了这些文件：$($missRoute -join '、')" }
@@ -724,6 +746,31 @@ if ($jdText -match '素材不供 AI 检索') { Pass } else { Fail '矛盾: 判�
 if ($mmText -match '子目录命名') { Pass } else { Fail '矛盾: 命名.md 缺子目录命名一节' }
 if ($qlText -match '按内容类型的子目录') { Pass } else { Fail '矛盾: 清理.md 归档素材子目录没定名' }
 if ($hzText -match '本人工作文件' -and $hzText -notmatch '个人文件') { Pass } else { Fail '矛盾: 协作.md 仍用撞车的「个人文件」或未限定语境' }
+
+# ---------- ㉒ 现状表与软件迁移（v3.8.0-dev 新增） ----------
+$invTplPath = Join-Path $root 'config\现状表模板.md'
+if (Test-Path $invTplPath) {
+    $invTpl = ReadDoc $invTplPath
+    if ($invTpl -match 'legacy_keep' -and $invTpl -match 'review_required' -and $invTpl -match 'managed' -and $invTpl -match 'scan_scope' -and $invTpl -match 'exclusions') { Pass } else { Fail '语义: 现状表模板缺 legacy_keep / review_required / managed / scan_scope / exclusions 字段' }
+    if ($invTpl -match '不读文件内容' -and $invTpl -match '不进入仓库' -and $invTpl -match '单独' -and $invTpl -match '授权') { Pass } else { Fail '语义: 现状表模板缺“不读内容、不入库、单独授权”承诺' }
+} else { Fail '缺 config\现状表模板.md' }
+
+$invScriptPath = Join-Path $scriptDir '盘点本机.ps1'
+if (Test-Path $invScriptPath) {
+    $invScript = ReadDoc $invScriptPath
+    if ($invScript -match 'OnlyPreview' -and $invScript -match 'Test-SensitivePath' -and $invScript -match '不读文件内容') { Pass } else { Fail '语义: 盘点本机.ps1 缺 OnlyPreview / 敏感路径跳过 / 不读内容承诺' }
+    if ($invScript -match 'Get-ChildItem' -and $invScript -match 'Test-Path') { Pass } else { Fail '语义: 盘点本机.ps1 只应列目录与元数据' }
+} else { Fail '缺 scripts\盘点本机.ps1' }
+
+$migDir = Join-Path $refDir 'windows\软件迁移'
+if (Test-Path $migDir) {
+    $migFiles = @(Get-ChildItem $migDir -File -Filter '*.md' | Where-Object { $_.Name -ne 'README.md' })
+    if ($migFiles.Count -ge 2) { Pass } else { Fail "软件迁移卡片只有 $($migFiles.Count) 份，至少 2 份样例" }
+    foreach ($mig in $migFiles) {
+        $mt = ReadDoc $mig.FullName
+        if ($mt -match 'official' -and $mt -match 'unknown' -and $mt -match '回滚' -and $mt -match '验证') { Pass } else { Fail "软件迁移卡片 $($mig.Name) 缺 evidence / unknown / 验证 / 回滚" }
+    }
+} else { Fail '缺 references\windows\软件迁移\' }
 
 
 # ---------- ㉑ 路径存活巡检（2026-12-21 新增） ----------

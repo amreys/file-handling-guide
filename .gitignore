@@ -1,0 +1,11 @@
+# 本机真实数据不进入仓库
+config/本机现状.json
+config/本机现状*.json
+Restore/
+restore/
+*.json.tmp
+
+# 评测与临时文件
+work/
+outputs/
+ab-result.txt

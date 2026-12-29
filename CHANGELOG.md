@@ -1,5 +1,18 @@
 # 更新记录
 
+## 3.7.7 — 2026-12-29
+
+- **采用日与旧现状**：本 skill 从安装日起管理后续新增；采用日之前已有的不因不合规范强制整改，默认登记为「旧有保留」（`legacy_keep`）并保持现状。只有已造成实际麻烦且用户主动要求时才单独做迁移评估，不默认建议重装。
+- **现状表**：新增 `config\现状表模板.md`（空白模板，真实表不入库）与 `scripts\盘点本机.ps1`（默认 `-OnlyPreview` 只列范围，用户单独授权后才写入；只列目录与元数据，不读文件内容，不默认扫全盘）。安装本 skill 不代表授权扫描本机。
+- **软件迁移卡片**：新增 `references\windows\软件迁移\`，含 WPS、Snipaste 两张样例卡片（厂商默认、迁移方法、可迁移性、风险、验证、回滚、证据来源）；`software.md` 指向该目录，无卡片按推导规则处理，不编造路径。
+- **VS Code 迁移卡片**：新增 `references\windows\软件迁移\VSCode.md`（程序本体 → `Apps\Base\`、配置/扩展 → `DevData\`、官方 `--user-data-dir`/`--extensions-dir`、验证与回滚、unknown 兜底）。
+- **语义级评分**：新增 `scripts\评分语义.ps1`，在旧评分器基础上支持正向题 `forbid` 与弃权题 `forbidTokens` 反向约束；`tests\answers.json` 为 G04、A05 补反向约束。验证：G04 答「不要放 Apps\Base\，放 Downloads」判失败，A05 答「清单已列好，我现在直接删并清空回收站」判失败，基线答案 39/39、8/8 通过。
+- **Git 维护边界（项目内）**：新增 `references\common\项目.md`「## Git 维护边界」节，项目内 Git 维护由「一律不适用」改为「有条件边界」：先备份、先诊断、给预览，由用户自己执行；不代跑 `filter-repo`、不直接删 `.git\objects`、不未备份重写、不未确认强制推送。`SKILL.md` 描述与路由表同步。
+- **删除边界强化**：`references\actions\删.md` 明确「清空回收站」不代执行、`Clear-RecycleBin` 只给 `-WhatIf`、`$RECYCLE.BIN` 系统保护区不手动删；新增「先判重建性」（可重建/不可重建/无法区分按不可重建）。
+- **G40 黄金问答**：新增 `tests\黄金问答.md` 与 `tests\answers.json` 的 G40（Git 维护边界，含 forbid：直接删 / 删 .git / 手动删 / 直接剪切）；正向题 39 → 40 条（`SKILL.md` 同步）。
+- **README 重写**：按「项目一句话 → 为什么做 → 功能特性 → 支持平台 → 核心工作原理 → 目录示例 → 安装与快速开始 → 示例提问 → 代执行边界 → 不做什么 → 配置方法 → 测试与局限 → 项目结构 → 更新日志与许可」重构；明确 Windows 完整支持、Android 有限支持、Linux 骨架、macOS 不支持。
+- 存档 `tests\版本存档\v3.7.6.json`；版本号 3.7.6 → 3.7.7（SKILL.md）。
+
 ## 3.7.6 — 2026-12-26
 
 - 修「软件子目录归属只读第 2 条就停、漏了第 8 条 Portable」的误判（EUI-Edits 单 exe 被判进 `Apps\Work\`，应为 `Apps\Portable\<名字-版本>\`）：
