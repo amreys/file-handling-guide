@@ -37,6 +37,7 @@
 
 - [`WPS.md`](WPS.md)
 - [`Snipaste.md`](Snipaste.md)
+- [`VSCode.md`](VSCode.md)
 
 ## 边界
 
